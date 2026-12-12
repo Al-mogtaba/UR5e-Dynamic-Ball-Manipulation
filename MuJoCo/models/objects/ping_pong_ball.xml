@@ -1,0 +1,41 @@
+<mujocoinclude>
+  <!--
+    Regulation ping-pong ball: diameter 40mm (radius 0.02m), mass 2.7g.
+    A real ball is a thin hollow shell, not a solid sphere, so we give it an
+    explicit inertial: I = (2/3) m r^2 for a hollow sphere, vs (2/5) m r^2
+    that MuJoCo would infer by default from a solid-sphere geom. This matters
+    a lot once spin (topspin/backspin) is part of the task.
+
+    solref/solimp history (see docs/physics_parameters.md for the full
+    writeup): the original values here were solref="0.0025 0.08". priority="1"
+    on this geom is HIGHER than the ground plane's priority="0", so this
+    geom's solref/solimp govern every ball-ground contact (the paddle rubber
+    faces use priority="2" and override it for ball-paddle contacts instead).
+    dampratio=0.08 is drastically underdamped -- empirically, dropping the
+    ball onto bare ground with that value produces a single-substep contact
+    that injects energy and launches the ball to >10 m in under 1 simulated
+    second (confirmed by direct simulation, not just inspection). Changed to
+    solref="0.004 0.3": tested stable across a slow drop, a -3 m/s vertical
+    impact, and a combined lateral+vertical impact, while still giving a
+    reasonable ~0.5 coefficient of restitution off the ground. This is the
+    setting a random RL policy will stress hardest, since early exploration
+    will drive the paddle into the ball at a wide range of speeds and angles.
+  -->
+  <body name="ping_pong_ball" pos="-0.134 0.492 0.488">
+    <freejoint name="ball_free_joint"/>
+    <inertial pos="0 0 0" mass="0.0027" diaginertia="7.2e-7 7.2e-7 7.2e-7"/>
+
+    <geom
+      name="ball_collision"
+      type="sphere"
+      size="0.02"
+      condim="6"
+      priority="1"
+      friction="0.3 0.002 0.0001"
+      solref="0.004 0.3"
+      solimp="0.9 0.99 0.001"
+      contype="1"
+      conaffinity="1"
+      rgba="1 1 1 1"/>
+  </body>
+</mujocoinclude>

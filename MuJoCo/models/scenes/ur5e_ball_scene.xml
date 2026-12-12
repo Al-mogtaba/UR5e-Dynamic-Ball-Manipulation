@@ -1,0 +1,66 @@
+<mujoco model="ur5e_ball_scene">
+  <compiler angle="radian" autolimits="true" meshdir="../robot/ur5e" />
+  <!-- cone="elliptic" is recommended once you're using condim=6 (torsional +
+       rolling friction) for ball/table/ground contacts, for more accurate
+       friction-cone behavior than the pyramidal default. -->
+
+  <option timestep="0.0005" integrator="implicitfast" gravity="0 0 -9.81" cone="elliptic"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.15 0.15 0.15" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-20" offwidth="1280" offheight="960"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.25 0.45 0.68" rgb2="0.05 0.08 0.12" width="512" height="512"/>
+    <texture type="2d" name="ground_grid" builtin="checker" mark="edge" rgb1="0.22 0.26 0.32" rgb2="0.14 0.17 0.21" markrgb="0.75 0.78 0.82" width="300" height="300"/>
+    <material name="ground_mat" texture="ground_grid" texuniform="true" texrepeat="6 6" reflectance="0.15"/>
+    <!-- Unused today -- reserved for an RL target-landing-zone decal on the
+         ground plane. Harmless to leave defined; remove if you don't end up
+         using it. -->
+    <material name="target_zone_mat" rgba="0.15 0.65 0.45 0.25"/>
+  </asset>
+
+  <!-- Ground & lighting placed in worldbody -->
+  <worldbody>
+    <light name="key_light" pos="0.5 -1.2 2.2" dir="-0.2 0.5 -0.85" directional="false"/>
+    <light name="overhead_light" pos="0.4 0.0 2.5" dir="0 0 -1" directional="true"/>
+
+    <!-- Ground geom: condim=6 so torsional/rolling friction terms actually
+         apply (default condim=3 would silently ignore them). priority="0"
+         is intentionally lower than the ball geom's priority="1", so the
+         ball geom's own solref/solimp (see models/objects/ping_pong_ball.xml)
+         govern ball-ground contact dynamics, not these. -->
+    <geom name="ground" type="plane" size="4 4 0.05" material="ground_mat"
+          condim="6" priority="0"
+          solref="0.01 1" solimp="0.9 0.99 0.001"
+          contype="1" conaffinity="1" friction="0.8 0.005 0.0001"/>
+    <!-- Ball -->
+    <include file="../objects/ping_pong_ball.xml"/>
+  </worldbody>
+
+  <!-- Include UR5e robot (contains its own <worldbody>, <actuator>, and <keyframe>) -->
+  <include file="../robot/ur5e/ur5e.xml"/>
+
+  <!-- IMPORTANT -- keyframe sizing footgun:
+       ur5e.xml's own <keyframe> block defines "home" and "ready", each sized
+       for the 6-DOF robot-only model it was authored against. Once this file
+       <include>s both the ball (free joint, 7 dof) and the robot, the
+       combined model has nq=13, and those two keys get silently re-padded to
+       13 values *without* shifting their contents to the robot's actual slot
+       range. The result (confirmed by inspecting the compiled model): the
+       robot ends up at an all-zero joint pose -- NOT "home" or "ready" -- and
+       the ball's position/orientation gets stomped with whatever numbers
+       happened to be in the first 6-7 slots of that keyframe instead.
+       NEVER reset this combined model with key "home" or key "ready".
+       Always use "home_with_ball" below, which is correctly sized for all 13
+       dof. (Despite its name, "home_with_ball" actually places the robot at
+       the solved "ready" pose -- paddle horizontal, facing up -- with the
+       ball positioned 0.2 m directly above paddle_hit_center; "home" by
+       itself does not orient the paddle usefully and has no combined
+       equivalent.) -->
+  <keyframe>
+    <key name="home_with_ball" qpos="-0.134 0.492 0.688 1 0 0 0  -1.576820 -1.965260 2.406253 -3.582563 -1.561159 0.000000" ctrl="-1.576820 -1.965260 2.406253 -3.582563 -1.561159 0.000000"/>
+  </keyframe>
+</mujoco>

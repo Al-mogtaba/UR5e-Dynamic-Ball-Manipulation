@@ -1,0 +1,23 @@
+<mujoco model="ur5e_paddle_gripper">
+  <compiler angle="radian" autolimits="true"/>
+
+  <default>
+    <default class="paddle_rig">
+      <material specular="0.35" shininess="0.2"/>
+      <geom condim="4" friction="0.8 0.005 0.0001"/>
+      <site size="0.003" group="4"/>
+    </default>
+  </default>
+
+  <asset>
+    <material class="paddle_rig" name="clamp_metal" rgba="0.22 0.24 0.27 1"/>
+    <material class="paddle_rig" name="handle_wood" rgba="0.55 0.36 0.20 1"/>
+    <material class="paddle_rig" name="blade_wood" rgba="0.72 0.52 0.32 1"/>
+    <material class="paddle_rig" name="rubber_red" rgba="0.78 0.14 0.14 1"/>
+    <material class="paddle_rig" name="rubber_black" rgba="0.08 0.08 0.09 1"/>
+  </asset>
+
+  <worldbody>
+    <include file="paddle_body.xml"/>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,26 @@
+<!--
+  Paddle gripper fragment: a single rigid <body> (no <joint> -> fixed,
+  0-DOF weld to whatever parent it is included into). This file is NOT a
+  standalone <mujoco> model -- it is meant to be pulled in via <include>
+  from inside a <body> (or <worldbody>) element, e.g. the ur5e wrist_3_link,
+  anchored at attachment_site.
+
+  Requires the host model to already define the "paddle_rig" default class
+  and its materials (see paddle.xml / ur5e.xml asset merge).
+-->
+<body name="paddle_fixed_gripper" pos="0 0 0" quat="1 0 0 0" childclass="paddle_rig">
+  <inertial pos="0 0 0.14" mass="0.18" diaginertia="0.00045 0.00045 0.00025"/>
+
+  <!-- Flange adapter & handle clamp -->
+  <geom name="flange_adapter" type="cylinder" fromto="0 0 0 0 0 0.025" size="0.0315" material="clamp_metal" mass="0.04"/>
+  <geom name="paddle_handle" type="capsule" fromto="0 0 0.025 0 0 0.115" size="0.016" material="handle_wood" mass="0.035"/>
+
+  <!-- Blade core + front/back rubber faces (normal along +Y / -Y) -->
+  <body name="paddle_blade" pos="0 0 0.20" quat="0.70710678 0.70710678 0 0">
+    <inertial pos="0 0 0" mass="0.105" diaginertia="0.00022 0.00022 0.00042"/>
+    <geom name="blade_core" type="cylinder" size="0.084 0.003" material="blade_wood" mass="0.045"/>
+    <geom name="rubber_face_pos" type="cylinder" pos="0 0 0.0045" size="0.084 0.0015" priority="2" material="rubber_red" solref="0.005 0.2" solimp="0.9 0.99 0.001" mass="0.03"/>
+    <geom name="rubber_face_neg" type="cylinder" pos="0 0 -0.0045" size="0.084 0.0015" priority="2" material="rubber_black" solref="0.005 0.2" solimp="0.9 0.99 0.001" mass="0.03"/>
+    <site name="paddle_hit_center" pos="0 0 0" rgba="0.1 0.9 0.2 0.8"/>
+  </body>
+</body>

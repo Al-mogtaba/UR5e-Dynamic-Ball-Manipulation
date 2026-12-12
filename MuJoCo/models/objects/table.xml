@@ -1,0 +1,31 @@
+<mujocoinclude>
+  <!--
+    Simplified table-tennis table. Regulation dims: 2.74m x 1.525m, top at
+    0.76m. Near edge is at x=0.13 (table body pos 1.5, minus half-length
+    1.37), leaving a ~13cm gap so the table footprint doesn't overlap the
+    robot base sitting at world origin. A UR5e's ~0.85m reach cannot cover
+    the whole table from a fixed base, so only the near portion (roughly
+    x=0.1 to x~0.8, matching the scene's bounce_zone) is actually reachable
+    -- the far side is here mostly for visual/future completeness (e.g. if
+    you later mount the base on a rail, or just want the environment to
+    look like a real table).
+    No net modeled yet; add one later if your task needs it.
+  -->
+  <body name="table" pos="1.5 0 0">
+    <geom name="table_top" type="box"
+      size="1.37 0.7625 0.02" pos="0 0 0.74"
+      rgba="0.05 0.28 0.55 1"
+      condim="6"
+      priority="0"
+      friction="0.25 0.002 0.0001"
+      solref="-2000 -2"
+      solimp="0.9 0.95 0.001"
+      contype="1" conaffinity="1"/>
+
+    <!-- simple support so the table doesn't look like it's floating -->
+    <geom name="table_support" type="box"
+      size="0.08 0.6 0.37" pos="0 0 0.37"
+      rgba="0.12 0.12 0.12 1"
+      contype="1" conaffinity="1"/>
+  </body>
+</mujocoinclude>
