@@ -133,7 +133,7 @@
                        (relative to wrist_3_link) so the paddle fragment's local
                        origin and +Z axis coincide exactly with the site frame. -->
                   <body name="paddle_mount" pos="0 0.1 0" quat="-1 1 0 0">
-                    <include file="../../end_effector/paddle_body.xml"/>
+                    <include file="../end_effector/paddle_body.xml"/>
                   </body>
                 </body>
               </body>
