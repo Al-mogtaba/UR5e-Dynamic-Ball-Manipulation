@@ -2,10 +2,10 @@
 
 Stages are planned sequentially; completed and planned work are distinguished.
 
-## Stage 1 — Simulation and physical validation (in progress)
+## Stage 1 — Simulation and physical validation (Done)
 **Objective:** establish trustworthy model/contact behavior. **Method:** controlled drops, paddle impacts, reachability and collision checks. **Implementation:** repeatable scripts, parameter records, state logging. **Evaluation:** stable repeatable simulation and comparison to measurements where available. **Deliverables:** validated configuration and baseline dataset.
 
-## Stage 2 — Classical Cartesian and differential IK (planned)
+## Stage 2 — Classical Cartesian and differential IK (in progress)
 **Objective:** track Cartesian targets with bounded joint motion. **Method:** damped Jacobian pseudoinverse, joint-limit handling, Cartesian velocity control. **Implementation:** controller module and comparison to position IK. **Evaluation:** tracking error, smoothness, limit violations, latency. **Deliverables:** reusable controller and baseline report.
 
 ## Stage 3 — Ball prediction and impact planning (planned)
@@ -14,7 +14,7 @@ Stages are planned sequentially; completed and planned work are distinguished.
 ## Stage 4 — Stable repeated bouncing (planned)
 **Objective:** regulate post-impact trajectory. **Method:** velocity-aware impact control and apex-height feedback. **Implementation:** contact detection, bounce controller, logging. **Evaluation:** consecutive contacts, height error, failure rate and repeatability, with thresholds defined before trials. **Deliverables:** reproducible classical-control results.
 
-## Stage 5 — Gymnasium environment and SAC (planned)
+## Stage 5 — Gymnasium environment (planned)
 **Objective:** formulate task for learning. **Method:** Gymnasium interface and SAC candidate. **Implementation:** reset/termination, bounded actions, reward ablations, training config. **Evaluation:** curves over seeds and held-out starts. **Deliverables:** environment and SAC baseline; neither exists in this checkout.
 
 ## Stage 6 — Robustness and algorithm comparison (planned)

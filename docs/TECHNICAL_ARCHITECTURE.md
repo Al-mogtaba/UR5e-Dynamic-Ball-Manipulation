@@ -10,16 +10,18 @@ The ball is a 20 mm radius free sphere, 2.7 g, with explicit inertia. Ball conta
 
 ## Control and execution flow
 
-`solve_ready_pose.py` selects the six arm DOFs, obtains site translational/rotational Jacobians with `mj_jacSite`, forms a stacked 6x6 Jacobian, and applies a damped least-squares update to joint positions until position and face-direction error tolerances are met or iteration limit is reached. This is an offline pose solve; it does not implement differential IK velocity control.
+`src/control/kinematics/poe_fk.py` provides a closed-form Product-of-Exponentials forward-kinematics map for the same paddle-center and flange frames, independent of a live MuJoCo instance (plain NumPy, no MuJoCo dependency at import time). It is used to cross-validate the numerical IK solve below, not to replace it, and is intended as the analytic backbone when the controller is generalized to track moving Cartesian targets.
 
-`ik_bounce_test.py` reads ball position/velocity and paddle site state from MuJoCo, adjusts a Cartesian target with XY centering and a heuristic lift amplitude, solves an IK step, writes arm actuator targets, advances physics, and renders through the passive viewer. This is a heuristic feedback experiment. It does not estimate state from sensors or predict impact time. The actual control loop and thresholds are detailed in the script.
+`solve_ready_pose.py` selects the six arm DOFs, obtains site translational/rotational Jacobians with `mj_jacSite`, forms a stacked 6x6 Jacobian, and applies a damped least-squares update to joint positions until position and face-direction error tolerances are met or iteration limit is reached. This is an offline pose solve; it does not implement differential IK velocity control. Generalizing it into a Cartesian/differential IK controller is the current work, ahead of the planned RL phase.
 
 ```mermaid
 flowchart TD
   XML[ MJCF scene and included models ] --> Compile[MuJoCo model/data]
   Compile --> State[Simulator ball and robot state]
-  State --> Viewer[Interactive viewer / experiment script]
+  State --> Viewer[Interactive viewer / pose utilities]
+  State --> FK[PoE closed-form forward kinematics]
   State --> IK[Site-Jacobian damped least-squares IK]
+  FK -. cross-checks .-> IK
   IK --> Target[Joint position targets]
   Target --> Act[UR5e general actuators]
   Act --> Contact[Robot, paddle, ball contact]
@@ -27,9 +29,9 @@ flowchart TD
   State -. planned .-> Estimate[Ball state estimation]
   Estimate -. planned .-> Predict[Trajectory and impact prediction]
   Predict -. planned .-> Plan[Impact pose and velocity planning]
-  Plan -. planned .-> Control[Cartesian / differential control and RL]
+  Plan -. planned .-> Control[Differential IK control, then RL]
 ```
 
 ## Planned modules and caveats
 
-Not present as implemented modules: trajectory prediction, impact planner, differential IK controller, observation-delay/noise model, Gymnasium environment, SAC/PPO training, ROS 2 interface, vision, and physical robot interface. `MuJoCo/src/{control,rl,simulation}` and some workspace directories are empty. The robot-only `scene.xml` is separate from the combined experiment scene. Inherited `home` and `ready` robot keyframes are robot-only-sized; the combined scene uses `home_with_ball` to account for the ball's free joint.
+Not present as implemented modules: trajectory prediction, impact planner, differential IK controller, observation-delay/noise model, Gymnasium environment, SAC/PPO training, ROS 2 interface, vision, and physical robot interface. `MuJoCo/src/{rl,simulation}` and some workspace directories remain empty; `src/control/kinematics` now holds the PoE forward-kinematics module described above. The robot-only `scene.xml` is separate from the combined experiment scene. Inherited `home` and `ready` robot keyframes are robot-only-sized; the combined scene uses `home_with_ball` to account for the ball's free joint.
