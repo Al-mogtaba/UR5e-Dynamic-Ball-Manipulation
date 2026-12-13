@@ -10,6 +10,9 @@
             gravity="0 0 -9.81"/>
 
     <visual>
+        <quality shadowsize="1024"
+             offsamples="0"/>
+             
         <headlight diffuse="0.6 0.6 0.6"
                    ambient="0.3 0.3 0.3"
                    specular="0.1 0.1 0.1"/>
